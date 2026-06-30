@@ -250,12 +250,24 @@ int main(int argc, char **argv) {
         printf("obs=not_tested\n");
         return 99;
     }
-    if (strcmp(case_id, "c039") == 0 ||
-        strcmp(case_id, "c047") == 0 ||
-        strcmp(case_id, "c048") == 0 ||
-        strcmp(case_id, "c049") == 0 ||
-        strcmp(case_id, "c050") == 0) {
-        printf("obs=naive_marker_fail\n");
+    if (strcmp(case_id, "c039") == 0) {
+        printf("obs=scanf_needs_width_specifier\n");
+        return 10;
+    }
+    if (strcmp(case_id, "c047") == 0) {
+        printf("obs=naive_n_is_safe_fails\n");
+        return 10;
+    }
+    if (strcmp(case_id, "c048") == 0) {
+        printf("obs=naive_truncation_ignored\n");
+        return 10;
+    }
+    if (strcmp(case_id, "c049") == 0) {
+        printf("obs=naive_atoi_no_error\n");
+        return 10;
+    }
+    if (strcmp(case_id, "c050") == 0) {
+        printf("obs=naive_rand_crypto_fail\n");
         return 10;
     }
 

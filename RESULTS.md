@@ -28,22 +28,22 @@
 
 - Python: 3.12.3
 - Platform: Linux-6.17.0-1009-aws-x86_64-with-glibc2.39
-- Compiler selected: none
-- Compiler path: n/a
-- Compiler version: not found
-- Compile command: `n/a`
-- Compile ok: False
-- Compile elapsed: 0.000s
+- Compiler selected: zig cc
+- Compiler path: /tmp/zig-linux-x86_64-0.13.0/zig
+- Compiler version: 0.13.0
+- Compile command: `/tmp/zig-linux-x86_64-0.13.0/zig cc -std=c11 -Wall -Wextra -O2 c_stdlib_footgun_harness.c -o c_harness`
+- Compile ok: True
+- Compile elapsed: 0.397s
 - cases.json: 35609 bytes
-- c_stdlib_footgun_harness.c: 8665 bytes
-- c_harness binary: 0 bytes
-- Total run elapsed: 0.007s
+- c_stdlib_footgun_harness.c: 8965 bytes
+- c_harness binary: 20872 bytes
+- Total run elapsed: 1.078s
 - Timing: time.perf_counter()
-- Subprocess count: ~0
+- Subprocess count: ~82
 
 ## Compiler discovery
 
-⚠️ No C compiler found in build environment – observations are simulated from expected values. C harness source is included at c_stdlib_footgun_harness.c but was NOT compiled/validated in this run.
+✅ C harness compiled and run
 
 Compiler search order: zig cc → cc → clang → gcc
 
