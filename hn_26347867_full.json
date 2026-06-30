@@ -1,0 +1,1197 @@
+[
+  {
+    "by": "paultopia",
+    "id": 26348168,
+    "kids": [
+      26348370,
+      26349027,
+      26348991,
+      26355325,
+      26348368,
+      26348670,
+      26351244,
+      26348205,
+      26352301,
+      26349473,
+      26348458,
+      26349379,
+      26348330,
+      26353372,
+      26351731,
+      26348717,
+      26352226,
+      26349316,
+      26358066,
+      26355754,
+      26351763,
+      26354132,
+      26348962,
+      26358967,
+      26355751,
+      26348711,
+      26349120
+    ],
+    "parent": 26347867,
+    "text": "Its really wild, as a person coming from other languages who has written maybe ten lines of C in his life that the functions that seem to be massive footguns in C are, like, &quot;format a string&quot; or &quot;get time in GMT.&quot;  That&#x27;s... really scary.",
+    "time": 1614891330,
+    "type": "comment"
+  },
+  {
+    "by": "jchw",
+    "id": 26348370,
+    "kids": [
+      26352289,
+      26348802,
+      26348545,
+      26350142,
+      26350721,
+      26349981,
+      26348921,
+      26349306,
+      26351384,
+      26358611,
+      26351306,
+      26348643
+    ],
+    "parent": 26348168,
+    "text": "Unfortunately, much of the pain with C surrounds dealing with strings. It\u2019s been a bit of a theme on Hacker News for the past few days, but it\u2019s actually a pretty good spotlight on something I feel is not always appreciated - strings in C are actually hard, and even the most safe standard functions like strlcpy and strlcat are still only good if truncation is a safe option in a given circumstance (it isn\u2019t always.)<p>(~~Technically~~ Optionally, C11 has strcpy_s and strcat_s which fail explicitly on truncation. So if C11 is acceptable for you, that might be the a reasonable option, provided you always handle the failure case. Apparently, though, it is not usually implemented outside of Microsoft CRT.)<p>edit: Updated notes regarding C11.",
+    "time": 1614892229,
+    "type": "comment"
+  },
+  {
+    "by": "munchbunny",
+    "id": 26349027,
+    "kids": [
+      26349903,
+      26349181,
+      26349155,
+      26350690,
+      26349068,
+      26349504,
+      26349651
+    ],
+    "parent": 26348168,
+    "text": "The decision to make C strings null terminated with implied length instead of length + blob continues to trip us up, 30+ years later. There&#x27;s a good reason the &quot;safe&quot; versions of those functions all take length parameters. But way back when this approach was chosen, I don&#x27;t think the state of the art could fully predict this outcome.<p>But also, &quot;strings&quot; and &quot;time&quot; are actually very complex concepts, and these functions operate on often outdated assumptions about those underlying abstractions.",
+    "time": 1614895230,
+    "type": "comment"
+  },
+  {
+    "by": "lmilcin",
+    "id": 26348529,
+    "kids": [
+      26349584,
+      26350243,
+      26348715,
+      26349294,
+      26349346,
+      26354146
+    ],
+    "parent": 26347867,
+    "text": "To respond to some of the comments.<p>It is not that there is anything intrinsically wrong with these functions. You can technically use all of them and I have been using all of them, safely, for decades.<p>The issue is they are huge traps to the point that in a larger piece of software one can say &quot;well, it&#x27;s just not worth it&quot;.<p>You can go much, much, much further than that.<p>In couple embedded projects I worked some of the rules were:<p>* dynamic allocation after application has started is banned -- any heap buffers and data structures must be allocated at the start of the application and after that any allocation is a compile time error,<p>* any constructs that would prevent statically calculating stack usage were banned (for example any form of recursion except when exact recursion depth is ensured statically),<p>* any locks were banned,<p>* absolutely every data structure must have size ensured, in a simple way, beyond any reasonable doubt,<p>etc.",
+    "time": 1614892903,
+    "type": "comment"
+  },
+  {
+    "by": "whatisthiseven",
+    "id": 26349584,
+    "kids": [
+      26350987
+    ],
+    "parent": 26348529,
+    "text": "It is interesting to read the rules you came up with to limit memory usage, and then to think of the criticisms one gets in Java for limiting memory usage. In Java we try to limit new as much as possible to prevent the GC from pausing too much, or inconveniently, or for too long. And basically all the rules you say are what we also use in Java.<p>Except when you have these rules in Java, the ironic counter-point is &quot;if you are doing this much memory control yourself, you should just use C or C++ or something&quot;.<p>I&#x27;ll keep your comment in mind next time I see that rebuttal. Thank you.",
+    "time": 1614898000,
+    "type": "comment"
+  },
+  {
+    "by": "unnouinceput",
+    "id": 26350243,
+    "kids": [
+      26350624
+    ],
+    "parent": 26348529,
+    "text": "Actually I experienced worse restrictions when I was at Siemens writing embedded. Expanding on your list, here are some extras:<p>- ternary operator(&quot;?&quot;) was strictly forbidden. One had to use full &quot;if () {..}else {..}&quot; syntax with comments inside each branch even if the branch was empty<p>- a dynamic array written in an abstract way, when used and implemented specifically for current project had to become a constant static one, with values precalculated and copy&#x2F;pasted to current project source. This was a fun one to do maintenance work years later.<p>- magic numbers inside code was forbidden. All numbers had to be defined in a specific header, with explanation why is that number said value.<p>- no variable parameters. All functions to have fixed parameters<p>- use of macros as minimum as possible. Code review was wasted sometime on 50% time over use of macros that were not already &quot;classic&quot; from the project point of view<p>- operator overload strictly forbidden. Also overloading functions was forbidden too.",
+    "time": 1614901971,
+    "type": "comment"
+  },
+  {
+    "by": "drfuchs",
+    "id": 26348108,
+    "kids": [
+      26348147,
+      26348158,
+      26349007,
+      26348361,
+      26348152,
+      26348199,
+      26348569
+    ],
+    "parent": 26347867,
+    "text": "It would be nice if the error messages generated would suggest replacement functions that they deem appropriate.  I see that I&#x27;m not supposed to use gmtime, localtime, ctime, ctime_r, asctime, and asctime_r; but what do they think I <i>should</i> use?",
+    "time": 1614891123,
+    "type": "comment"
+  },
+  {
+    "by": "cle",
+    "id": 26348147,
+    "kids": [
+      26348183,
+      26348858
+    ],
+    "parent": 26348108,
+    "text": "From the commit messages<p>&gt; The ctime_r() and asctime_r() functions are reentrant, but have\nno check that the buffer we pass in is long enough (the manpage says it\n&quot;should have room for at least 26 bytes&quot;). Since this is such an\neasy-to-get-wrong interface, and since we have the much safer strftime()\nas well as its more convenient strbuf_addftime() wrapper, let&#x27;s ban both\nof those.<p>(<a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;91aef030152d121f6b4bc3b933c696073ba073e2\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;91aef030152d121f6b4bc3b933...</a>)<p>&gt; The traditional gmtime(), localtime(), ctime(), and asctime() functions\nreturn pointers to shared storage. This means they&#x27;re not thread-safe,\nand they also run the risk of somebody holding onto the result across\nmultiple calls (where each call invalidates the previous result). All callers should be using their reentrant counterparts.<p>(<a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;1fbfdf556f2abc708183caca53ae4e2881b46ae2\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;1fbfdf556f2abc708183caca53...</a>)",
+    "time": 1614891287,
+    "type": "comment"
+  },
+  {
+    "by": "chris_wot",
+    "id": 26348158,
+    "kids": [
+      26348420,
+      26349176
+    ],
+    "parent": 26348108,
+    "text": "The commits actually do give that info. Take for instance this commit:<p><a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;c8af66ab8ad7cd78557f0f9f5ef6a52fd46ee6dd#diff-fb44671421e652bbdc91bbe73b55da6547c851be1d604ce4d6c79b85a2e03654\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;c8af66ab8ad7cd78557f0f9f5e...</a><p>It actually gives examples and a lengthy explanation and reasoning behind the ban.",
+    "time": 1614891310,
+    "type": "comment"
+  },
+  {
+    "by": "jancsika",
+    "id": 26348751,
+    "kids": [
+      26348876,
+      26349089
+    ],
+    "parent": 26347867,
+    "text": "I love seeing &quot;strncpy&quot; right after &quot;strcpy.&quot;<p>If someone wants some fun, try this:<p>1. Slurp up all the FOSS projects that extend back to 90s or early 2000s.<p>2. Filter by starting at earliest snapshot and finding occurrences of strcpy and friends who don&#x27;t have the &quot;n&quot; in the middle.<p>3. For those occurrences, see which ones were &quot;fixed&quot; by changing them to strncpy and friends in a later commit somewhere.<p>4. See if you can isolate that part of the code that has the strncpy&#x2F;etc. and run gcc on it. Gcc-- for certain cases (string literals, I think)-- can report a warning if &quot;n&quot; has been set to a value that could cause an overflow.<p>I&#x27;m going to speculate that there was a period where C programmers were furiously committing a large number of errors to their codebases because the &quot;n&quot; stands for &quot;safety.&quot;",
+    "time": 1614893874,
+    "type": "comment"
+  },
+  {
+    "by": "gilbetron",
+    "id": 26348876,
+    "kids": [
+      26349711
+    ],
+    "parent": 26348751,
+    "text": "Meh, most of us understood the sharp edges of strings pretty well. Before, we&#x27;d check the len of strings before strcpy, strncpy let us do it without doing that, and just slap a 0 in if needed. Safe? No. Better? A bit. Do I ever want to do string manipulation again with C? Nope.",
+    "time": 1614894473,
+    "type": "comment"
+  },
+  {
+    "by": "commandlinefan",
+    "id": 26349089,
+    "kids": [
+      26354139
+    ],
+    "parent": 26348751,
+    "text": "Ok, memcpy(dst, src, strlen(src)) it is then!",
+    "time": 1614895556,
+    "type": "comment"
+  },
+  {
+    "by": "captainmuon",
+    "id": 26348143,
+    "kids": [
+      26348325,
+      26348225,
+      26348290,
+      26348731
+    ],
+    "parent": 26347867,
+    "text": "It would be interesting to see the rationale behind these bans, and what the suggested alternatives are. Some are obvious, like `strcpy`, but I can&#x27;t remember what the problem with `sprintf` or the time functions are.<p>If you are doing something like `sprintf(buffer, &quot;%f, %f&quot;, a, b)`, yes it is tricky to choose the size of buffer frugally, but if you replace that by `ftoa` and constructing the string by hand, you are likely to introduce more bugs.<p>Edit: as pointed out in another post, you can do git blame to see the rationale for each ban, quite interesing.",
+    "time": 1614891277,
+    "type": "comment"
+  },
+  {
+    "by": "Aanok",
+    "id": 26348325,
+    "kids": [
+      26348445,
+      26348512
+    ],
+    "parent": 26348143,
+    "text": "The trouble with printf-family functions is their variadic nature. If the arguments don&#x27;t match the format string, you can wreak all sorts of havoc.<p>A fun exercise you can do is put a &quot;%s&quot; in the format string, omit the string argument and see what happens to the stack.",
+    "time": 1614892038,
+    "type": "comment"
+  },
+  {
+    "by": "dahfizz",
+    "id": 26348225,
+    "kids": [
+      26348303,
+      26348285,
+      26348310,
+      26348339,
+      26348328,
+      26349663
+    ],
+    "parent": 26348143,
+    "text": "This was my reaction as well. Banning strncpy just encourages haphazard manual copying.",
+    "time": 1614891569,
+    "type": "comment"
+  },
+  {
+    "by": "StillBored",
+    "id": 26348491,
+    "parent": 26347867,
+    "text": "These functions are one of the many reasons why I tend to have a C with some C++ classes dialect I use in my own projects.<p>std::string needs some tweaks, but it can mostly be treated as a built in and it wipes out a huge set of C string issues.",
+    "time": 1614892753,
+    "type": "comment"
+  },
+  {
+    "by": "at_a_remove",
+    "id": 26349564,
+    "kids": [
+      26349730
+    ],
+    "parent": 26347867,
+    "text": "I have only ever dabbled in C, just to look at other people&#x27;s code and occasionally when I really needed speed, so I am at what I would call a &quot;Pretty Pathetic&quot; level, able to recognize that I am looking <i>at</i> C.<p>However, I look at old books on C, and then I look at this list, and I wonder if it would not have been helpful to, after mentioning that a function was banned, suggest what the replacement is, even as a comment.",
+    "time": 1614897909,
+    "type": "comment"
+  },
+  {
+    "by": "syncsynchalt",
+    "id": 26349730,
+    "parent": 26349564,
+    "text": "You&#x27;re not wrong.  But a seasoned C developer looks at this list and nods along.  (I&#x27;m a little out of practice, but I have war stories for most of these).<p>It&#x27;s likely that the authors of this list didn&#x27;t think the comments would be worthwhile for the audience (git developers).",
+    "time": 1614898832,
+    "type": "comment"
+  },
+  {
+    "by": "attractivechaos",
+    "id": 26348159,
+    "kids": [
+      26348299,
+      26348398,
+      26349741,
+      26348417,
+      26348433
+    ],
+    "parent": 26347867,
+    "text": "I wonder how they copy strings with strcpy and strncpy both banned. strlcpy? But it is not conforming to major standards. Or just memcpy with extra code?",
+    "time": 1614891311,
+    "type": "comment"
+  },
+  {
+    "by": "dgentile",
+    "id": 26348299,
+    "parent": 26348159,
+    "text": "Edited:\nLooks like they have safe alternatives:\n&quot;<p><pre><code>  - strlcpy() if you really just need a truncated but\n    NUL-terminated string (we provide a compat version, so\n    it&#x27;s always available)\n\n  - xsnprintf() if you&#x27;re sure that what you&#x27;re copying\n    should fit\n\n  - strbuf or xstrfmt() if you need to handle\n    arbitrary-length heap-allocated strings\n&quot;</code></pre>",
+    "time": 1614891925,
+    "type": "comment"
+  },
+  {
+    "by": "lights0123",
+    "id": 26348398,
+    "kids": [
+      26348524,
+      26348515
+    ],
+    "parent": 26348159,
+    "text": "<a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;e488b7aba743d23b830d239dcc33d9ca0745a9ad\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;e488b7aba743d23b830d239dcc...</a> Yes:<p>&gt; we provide a compat version, so it&#x27;s always available",
+    "time": 1614892320,
+    "type": "comment"
+  },
+  {
+    "by": "shadowgovt",
+    "id": 26348209,
+    "parent": 26347867,
+    "text": "To its credit, it&#x27;s convenient that the C pre-processor is so powerful that it facilitates baking a &quot;C the good parts&quot; concept directly into the compilation process.",
+    "time": 1614891504,
+    "type": "comment"
+  },
+  {
+    "by": "1337_d00dZ",
+    "id": 26349477,
+    "parent": 26347867,
+    "text": "In compilers that implement GCC extensions (such as Clang), you can use the &quot;poison&quot; directive to achieve the same effect (but with a better error message):<p>#pragma GCC poison printf sprintf fprintf<p>[0] <a href=\"https:&#x2F;&#x2F;gcc.gnu.org&#x2F;onlinedocs&#x2F;gcc-3.2&#x2F;cpp&#x2F;Pragmas.html\" rel=\"nofollow\">https:&#x2F;&#x2F;gcc.gnu.org&#x2F;onlinedocs&#x2F;gcc-3.2&#x2F;cpp&#x2F;Pragmas.html</a>",
+    "time": 1614897515,
+    "type": "comment"
+  },
+  {
+    "by": "TheRealSteel",
+    "id": 26349098,
+    "kids": [
+      26354042
+    ],
+    "parent": 26347867,
+    "text": "I&#x27;m an idiot, I read the headline and thought these were banned from Git entirely. As in, you couldn&#x27;t commit them to <i>any</i> repo using Git, at all. Thought that seemed a bit harsh.<p>Turns out you just can&#x27;t use them when you contribute code to the Git project. That makes sense, and seems reasonable.",
+    "time": 1614895591,
+    "type": "comment"
+  },
+  {
+    "by": "edgyquant",
+    "id": 26354042,
+    "kids": [
+      26355986
+    ],
+    "parent": 26349098,
+    "text": "Critiquing poor code practices is beyond the scope of git at this time",
+    "time": 1614930742,
+    "type": "comment"
+  },
+  {
+    "by": "EdSchouten",
+    "id": 26348352,
+    "kids": [
+      26349841
+    ],
+    "parent": 26347867,
+    "text": "Funnily enough, strtok() is not listed :)",
+    "time": 1614892136,
+    "type": "comment"
+  },
+  {
+    "by": "raegis",
+    "id": 26349841,
+    "kids": [
+      26350135
+    ],
+    "parent": 26348352,
+    "text": "This one has my vote for the weirdest library function ever.",
+    "time": 1614899585,
+    "type": "comment"
+  },
+  {
+    "by": "moomin",
+    "id": 26348323,
+    "kids": [
+      26348813
+    ],
+    "parent": 26347867,
+    "text": "They should probably add sscanf.",
+    "time": 1614892036,
+    "type": "comment"
+  },
+  {
+    "by": "ed25519FUUU",
+    "id": 26348813,
+    "parent": 26348323,
+    "text": "First thing I looked for. It looks like it <i>was</i> used here:<p><a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;blob&#x2F;master&#x2F;object-file.c#L1293\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;blob&#x2F;master&#x2F;object-file.c#L1293</a><p>And currently used here (at least):<p><a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;blob&#x2F;master&#x2F;refs.c#L1235\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;blob&#x2F;master&#x2F;refs.c#L1235</a>",
+    "time": 1614894217,
+    "type": "comment"
+  },
+  {
+    "by": "DyslexicAtheist",
+    "id": 26356035,
+    "parent": 26347867,
+    "text": "Some functions are missing which would normally cause a warning with most linters and static security analysis tools (e.g. the atoX family, mktemp, etc ...). Problem is most people I know don&#x27;t run external linters (maintaining good linting rules is hard to scale in larger projects and in my &gt;3 decades of writing C only few companies[0] I&#x27;ve seen managed the linting rules as part as their &quot;definition of done&quot;).<p>While I think such rules are a good idea it only makes sense if it is done consistently and depends on how religiously the tooling (duct-tape and &quot;process&quot;) enforces them (even so, you&#x27;re still only one `#ifdef` away from undoing that &quot;safety&quot;). Having GCC[1] now support static analysis is a killer feature for this type of problem.<p>On the other end of the spectrum we have Huawei which instead of linting their code is finding creative ways to trick auditing tools and hide such warnings from auditors:<p>[0] <a href=\"https:&#x2F;&#x2F;news.ycombinator.com&#x2F;item?id=22712338\" rel=\"nofollow\">https:&#x2F;&#x2F;news.ycombinator.com&#x2F;item?id=22712338</a><p>[1] <a href=\"https:&#x2F;&#x2F;developers.redhat.com&#x2F;blog&#x2F;2021&#x2F;01&#x2F;28&#x2F;static-analysis-updates-in-gcc-11&#x2F;\" rel=\"nofollow\">https:&#x2F;&#x2F;developers.redhat.com&#x2F;blog&#x2F;2021&#x2F;01&#x2F;28&#x2F;static-analysi...</a><p>[2] <a href=\"https:&#x2F;&#x2F;grsecurity.net&#x2F;huawei_and_security_analysis\" rel=\"nofollow\">https:&#x2F;&#x2F;grsecurity.net&#x2F;huawei_and_security_analysis</a>",
+    "time": 1614947017,
+    "type": "comment"
+  },
+  {
+    "by": "abetusk",
+    "id": 26348906,
+    "kids": [
+      26349148
+    ],
+    "parent": 26347867,
+    "text": "The Git Mailing List Archive on lore.kernel.org (found in the README from the git mirror on GitHub) has more context [0] [1] [2]. From Jeff King on 2018-07-24:<p><pre><code>  The strncpy() function is less horrible than strcpy(), but\n  is still pretty easy to misuse because of its funny\n  termination semantics. Namely, that if it truncates it omits\n  the NUL terminator, and you must remember to add it\n  yourself. Even if you use it correctly, it&#x27;s sometimes hard\n  for a reader to verify this without hunting through the\n  code. If you&#x27;re thinking about using it, consider instead:\n\n    - strlcpy() if you really just need a truncated but\n      NUL-terminated string (we provide a compat version, so\n      it&#x27;s always available)\n\n    - xsnprintf() if you&#x27;re sure that what you&#x27;re copying\n      should fit\n\n    - strbuf or xstrfmt() if you need to handle\n      arbitrary-length heap-allocated strings\n</code></pre>\nI just did a search on the keywords &#x27;banned&#x27; and &#x27;strncpy&#x27; [2]<p>[0] <a href=\"https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;20180724092828.GD3288@sigill.intra.peff.net&#x2F;\" rel=\"nofollow\">https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;20180724092828.GD3288@sigill.int...</a><p>[1] <a href=\"https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;20190103044941.GA20047@sigill.intra.peff.net&#x2F;\" rel=\"nofollow\">https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;20190103044941.GA20047@sigill.in...</a><p>[2] <a href=\"https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;20190102093846.6664-1-e@80x24.org&#x2F;\" rel=\"nofollow\">https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;20190102093846.6664-1-e@80x24.or...</a><p>[3] <a href=\"https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;?q=banned+strncpy\" rel=\"nofollow\">https:&#x2F;&#x2F;lore.kernel.org&#x2F;git&#x2F;?q=banned+strncpy</a>",
+    "time": 1614894637,
+    "type": "comment"
+  },
+  {
+    "by": "js2",
+    "id": 26349148,
+    "kids": [
+      26349833
+    ],
+    "parent": 26348906,
+    "text": "Psst:<p><a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commits&#x2F;master&#x2F;banned.h\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commits&#x2F;master&#x2F;banned.h</a><p>(Git development is done by emailing patches. Those patches include the git commit message, which we can see just by looking at the history of the file. Sometimes there&#x27;s additional discussion on the ML, but the most important details are in the commit message because the git development team is very disciplined about that.)",
+    "time": 1614895808,
+    "type": "comment"
+  },
+  {
+    "by": "Luyt",
+    "id": 26348760,
+    "kids": [
+      26349990,
+      26348916
+    ],
+    "parent": 26347867,
+    "text": "It would be great if the BANNED() macro could suggest the correct function to use.",
+    "time": 1614893920,
+    "type": "comment"
+  },
+  {
+    "by": "sedatk",
+    "id": 26349990,
+    "parent": 26348760,
+    "text": "The right function may change based on the use case, that&#x27;s why they may not have wanted to suggest an alternative outright.",
+    "time": 1614900444,
+    "type": "comment"
+  },
+  {
+    "by": "tinus_hn",
+    "id": 26348916,
+    "parent": 26348760,
+    "text": "You could send a pull request, it doesn\u2019t seem too complicated to implement",
+    "time": 1614894679,
+    "type": "comment"
+  },
+  {
+    "by": "zX41ZdbW",
+    "id": 26351936,
+    "parent": 26347867,
+    "text": "The similar list from ClickHouse repository: <a href=\"https:&#x2F;&#x2F;github.com&#x2F;ClickHouse&#x2F;ClickHouse&#x2F;blob&#x2F;master&#x2F;base&#x2F;harmful&#x2F;harmful.c\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;ClickHouse&#x2F;ClickHouse&#x2F;blob&#x2F;master&#x2F;base&#x2F;ha...</a>",
+    "time": 1614912606,
+    "type": "comment"
+  },
+  {
+    "by": "zbendefy",
+    "id": 26348088,
+    "kids": [
+      26348105,
+      26348109,
+      26348138,
+      26348699
+    ],
+    "parent": 26347867,
+    "text": "Are there some details on whats wrong with these?",
+    "time": 1614891033,
+    "type": "comment"
+  },
+  {
+    "by": "bvaldivielso",
+    "id": 26348105,
+    "kids": [
+      26348772
+    ],
+    "parent": 26348088,
+    "text": "The commit messages that added them explain the reasoning",
+    "time": 1614891116,
+    "type": "comment"
+  },
+  {
+    "by": "alexchamberlain",
+    "id": 26348109,
+    "kids": [
+      26348172,
+      26348298
+    ],
+    "parent": 26348088,
+    "text": "All the string functions have buffer overrun vulnerabilities if not used carefully. I&#x27;m not sure about the time functions though.",
+    "time": 1614891133,
+    "type": "comment"
+  },
+  {
+    "by": "userbinator",
+    "id": 26351157,
+    "parent": 26347867,
+    "text": "At least they didn&#x27;t ban memcpy()...<p>Much like with all other forms of effective censorship, I see this as a quick short-term &quot;fix&quot; with hidden long-term costs[1]. IMHO this sort of anti-thinking just leads to even worse, more dogmatic and cargo-cult, programmers who know less and less about the basics and then go on to make even more subtle errors.<p>Somehow the collective software industry has managed to propagate the notion that people are incapable of doing even basic arithmetic. Yet they think people are capable of creating complex systems with even more subtle behaviour? The justification would normally be because it&#x27;s not <i>directly</i> affecting security. WTF. It&#x27;s beyond stupid.<p>The only C function I think should be truly banned is gets(), because it is <i>actually</i> impossible to calculate what size of buffer it needs. That is not true of any of the others on this list.<p>[1] By short and long, I mean decades vs centuries.",
+    "time": 1614907308,
+    "type": "comment"
+  },
+  {
+    "by": "synergy20",
+    "id": 26357420,
+    "parent": 26347867,
+    "text": "OK, so no strncpy, strncat etc, what are the alternatives used in git then? I&#x27;m a long-time C coder but I do not know what will be used to replace strncpy&#x2F;strncat and all those gmtime&#x2F;localtime&#x2F;ctime&#x2F;asctime.",
+    "time": 1614955944,
+    "type": "comment"
+  },
+  {
+    "by": "bvaldivielso",
+    "id": 26348095,
+    "kids": [
+      26348146,
+      26348236,
+      26348245,
+      26348787
+    ],
+    "parent": 26347867,
+    "text": "Ah this is a very good idea. I guess you still have to make sure that all your translation units include this header, which isn&#x27;t completely foolproof.<p>Static analysis would probably be more robust, but way more involved.",
+    "time": 1614891072,
+    "type": "comment"
+  },
+  {
+    "by": "radus",
+    "id": 26348146,
+    "parent": 26348095,
+    "text": "Best of both worlds: use static analysis to ensure the header is included?",
+    "time": 1614891284,
+    "type": "comment"
+  },
+  {
+    "by": "koenigdavidmj",
+    "id": 26348236,
+    "parent": 26348095,
+    "text": "gcc has a -include option, so this can be done once in the Makefile and get the benefit everywhere (unless you\u2019re being clever).",
+    "time": 1614891610,
+    "type": "comment"
+  },
+  {
+    "by": "snvsn",
+    "id": 26348486,
+    "parent": 26347867,
+    "text": "Previous discussion: <a href=\"https:&#x2F;&#x2F;news.ycombinator.com&#x2F;item?id=20792938\" rel=\"nofollow\">https:&#x2F;&#x2F;news.ycombinator.com&#x2F;item?id=20792938</a>",
+    "time": 1614892705,
+    "type": "comment"
+  },
+  {
+    "by": "shaggie76",
+    "id": 26356985,
+    "parent": 26347867,
+    "text": "Our forbidden functions header is similar; it&#x27;s got about 30 functions including most of the str* family to enforce the use of our safer versions.",
+    "time": 1614953271,
+    "type": "comment"
+  },
+  {
+    "by": "robinduckett",
+    "id": 26353078,
+    "parent": 26347867,
+    "text": "Is there no linting software that can catch these kinds of issues? Like using strlen with sscanf like I&#x27;ve been hearing about lately?",
+    "time": 1614921834,
+    "type": "comment"
+  },
+  {
+    "by": "whydoyoucare",
+    "id": 26349627,
+    "parent": 26347867,
+    "text": "I am so thankful git isn&#x27;t forcefully including this header in every C language project and that we have a choice when using git! :-)",
+    "time": 1614898262,
+    "type": "comment"
+  },
+  {
+    "by": "matt-attack",
+    "id": 26357918,
+    "parent": 26347867,
+    "text": "I used C many years ago so I\u2019m quite out of it. What are the replacements for these? I would have thought these were all necessary.",
+    "time": 1614958316,
+    "type": "comment"
+  },
+  {
+    "by": "malkia",
+    "id": 26352304,
+    "parent": 26347867,
+    "text": "Let&#x27;s use a loophole ;) - (strcpy)(a,b)",
+    "time": 1614915465,
+    "type": "comment"
+  },
+  {
+    "by": "totorovirus",
+    "id": 26350434,
+    "parent": 26347867,
+    "text": "Now I am getting really curious whether other companies with supposedly strong engineering knew about sscanf issues.",
+    "time": 1614903011,
+    "type": "comment"
+  },
+  {
+    "by": "ape4",
+    "id": 26348407,
+    "kids": [
+      26348450,
+      26350008
+    ],
+    "parent": 26347867,
+    "text": "Just replace strcpy(a,b) with strcpyn(a,b,INT_MAX)<p>&#x2F;joke",
+    "time": 1614892410,
+    "type": "comment"
+  },
+  {
+    "by": "fatnoah",
+    "id": 26348450,
+    "parent": 26348407,
+    "text": "I&#x27;m pretty sure I&#x27;ve seen similar logic in my life.",
+    "time": 1614892537,
+    "type": "comment"
+  },
+  {
+    "by": "beeforpork",
+    "id": 26350008,
+    "kids": [
+      26351851
+    ],
+    "parent": 26348407,
+    "text": "Been a while, eh?<p>It should be strncpy(a,b,(size_t)-1)!",
+    "time": 1614900571,
+    "type": "comment"
+  },
+  {
+    "by": "maxk42",
+    "id": 26348085,
+    "kids": [
+      26348114,
+      26348125
+    ],
+    "parent": 26347867,
+    "text": "What would be helpful is an explanation of how each function ends up being misused so people can learn from this.",
+    "time": 1614891025,
+    "type": "comment"
+  },
+  {
+    "by": "petters",
+    "id": 26348114,
+    "parent": 26348085,
+    "text": "Git blame is helpful here. See e.g.<a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;1b11b64b815db62f93a04242e4aed5687a448748\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;1b11b64b815db62f93a04242e4...</a>",
+    "time": 1614891141,
+    "type": "comment"
+  },
+  {
+    "by": "jsmith45",
+    "id": 26348125,
+    "parent": 26348085,
+    "text": "View the git history for the file. Each commit that adds functions has a detailed explanation of what is wrong with the functions.",
+    "time": 1614891171,
+    "type": "comment"
+  },
+  {
+    "by": "Animats",
+    "id": 26349137,
+    "parent": 26347867,
+    "text": "About 20 years too late. Those should have been moved to a &quot;deprecated&quot; header file decades ago.",
+    "time": 1614895762,
+    "type": "comment"
+  },
+  {
+    "by": "amir734jj",
+    "id": 26348687,
+    "parent": 26347867,
+    "text": "Maybe instead of just writing a banned message, it should be the name of alternative function to use.",
+    "time": 1614893603,
+    "type": "comment"
+  },
+  {
+    "by": "lerax",
+    "id": 26349645,
+    "parent": 26347867,
+    "text": "Yes, this is right. Any C decent programmer knows that functions are cursed.",
+    "time": 1614898401,
+    "type": "comment"
+  },
+  {
+    "by": "xvilka",
+    "id": 26348626,
+    "kids": [
+      26348665
+    ],
+    "parent": 26347867,
+    "text": "I hope, one day to see it&#x27;s rewritten in a safer language.",
+    "time": 1614893344,
+    "type": "comment"
+  },
+  {
+    "by": "qbasic_forever",
+    "id": 26348665,
+    "parent": 26348626,
+    "text": "There&#x27;s a nice Go implementation of git: <a href=\"https:&#x2F;&#x2F;github.com&#x2F;go-git&#x2F;go-git\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;go-git&#x2F;go-git</a>",
+    "time": 1614893528,
+    "type": "comment"
+  },
+  {
+    "by": "jll29",
+    "id": 26355406,
+    "parent": 26347867,
+    "text": "gets() and scanf() should be on that list due to potential buffer overflow.",
+    "time": 1614941871,
+    "type": "comment"
+  },
+  {
+    "by": "anovikov",
+    "id": 26353992,
+    "parent": 26347867,
+    "text": "why is strncpy banned? what&#x27;s wrong about it?",
+    "time": 1614930354,
+    "type": "comment"
+  },
+  {
+    "by": "kgrimes2",
+    "id": 26349387,
+    "kids": [
+      26349808
+    ],
+    "parent": 26347867,
+    "text": "Can a C guru provide a TL;DR of why these are bad?",
+    "time": 1614897013,
+    "type": "comment"
+  },
+  {
+    "by": "syncsynchalt",
+    "id": 26349808,
+    "parent": 26349387,
+    "text": "<p><pre><code>    - strcpy: no bounds check\n    - strcat: no bounds check\n    - strncpy: does not nul-terminate on overflow\n    - strncat: no major issues, probably to force usage of strlcat\n    - sprintf: no bounds check\n    - vsprintf: no bounds check\n    - gmtime: returns static memory\n    - localtime: returns static memory\n    - ctime: no bounds check\n    - ctime_r: no bounds check\n    - asctime: returns static memory\n    - asctime_r: no bounds check\n</code></pre>\nThe str functions all have safer alternatives.  The time functions have reentrant alternatives, and&#x2F;or alternatives that provide a bounds check.",
+    "time": 1614899322,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26349217,
+    "parent": 26347867,
+    "time": 1614896186,
+    "type": "comment"
+  },
+  {
+    "by": "sys_64738",
+    "id": 26348399,
+    "kids": [
+      26349822
+    ],
+    "parent": 26347867,
+    "text": "getc?",
+    "time": 1614892347,
+    "type": "comment"
+  },
+  {
+    "by": "syncsynchalt",
+    "id": 26349822,
+    "parent": 26348399,
+    "text": "`gets` would be the ultimate banned C function, I suspect nobody thought it was worth spelling out though.",
+    "time": 1614899415,
+    "type": "comment"
+  },
+  {
+    "by": "sys_64738",
+    "id": 26348390,
+    "parent": 26347867,
+    "text": "scanf?",
+    "time": 1614892299,
+    "type": "comment"
+  },
+  {
+    "by": "rcgorton",
+    "dead": true,
+    "id": 26348727,
+    "parent": 26347867,
+    "text": "But it isn&#x27;t even April 1 yet!\nThis is truly a BAAAD joke.\nSo GIT is not implemented in C?  Or C++?",
+    "time": 1614893787,
+    "type": "comment"
+  },
+  {
+    "by": "cynoclast",
+    "dead": true,
+    "id": 26350825,
+    "parent": 26347867,
+    "text": "lol, of course none of them have any documentation explaining why.<p>Typical programmers.<p>source: I&#x27;m a programmer",
+    "time": 1614905171,
+    "type": "comment"
+  },
+  {
+    "by": "known",
+    "id": 26354130,
+    "parent": 26347867,
+    "text": "Just banning is not fair; Include the alternatives;",
+    "time": 1614931302,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26354873,
+    "parent": 26347867,
+    "time": 1614936963,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26348333,
+    "parent": 26347867,
+    "time": 1614892062,
+    "type": "comment"
+  },
+  {
+    "by": "masklinn",
+    "id": 26348545,
+    "kids": [
+      26351336,
+      26348884,
+      26349989,
+      26358936,
+      26349619
+    ],
+    "parent": 26348370,
+    "text": "&gt; Technically C11 has strcpy_s and strcat_s<p>&quot;Theoretically&quot; is the word you&#x27;re looking for: they&#x27;re part of the <i>optional</i> Annex K so technically you can&#x27;t rely on them being available in a portable program.<p>And they&#x27;re basically not implemented by anyone but microsoft (which created them and lobbied for their inclusion).",
+    "time": 1614892961,
+    "type": "comment"
+  },
+  {
+    "by": "jrimbault",
+    "id": 26349068,
+    "kids": [
+      26349152
+    ],
+    "parent": 26349027,
+    "text": "30+ years -&gt; 50+ years<p>Funny mind thing to forget to increment counters each year.",
+    "time": 1614895430,
+    "type": "comment"
+  },
+  {
+    "by": "dev_tty01",
+    "id": 26348569,
+    "kids": [
+      26348984
+    ],
+    "parent": 26348108,
+    "text": "It would be even nicer if it redefined the call to a safe version and then generated a warning message informing the programmer of the substitution.",
+    "time": 1614893049,
+    "type": "comment"
+  },
+  {
+    "by": "gpanders",
+    "id": 26350624,
+    "kids": [
+      26355335
+    ],
+    "parent": 26350243,
+    "text": "All of these except for the first two seem like good rules in general. Was the ban on the ternary operator just a style&#x2F;readability thing?",
+    "time": 1614904045,
+    "type": "comment"
+  },
+  {
+    "by": "HelloNurse",
+    "id": 26355751,
+    "parent": 26348168,
+    "text": "What you call &quot;format a string&quot; is actually &quot;begin a perilous expedition into uncharted memory&quot;.",
+    "time": 1614944606,
+    "type": "comment"
+  },
+  {
+    "by": "bregma",
+    "id": 26355754,
+    "parent": 26348168,
+    "text": "C is a well-stocked kitchen of a language.<p>Unfortunately, it is riddled with sharp knives that can cut you, open flames that can burn you, gas that can smother you, water than can drown you and food that can make you sick if you prepare it incorrectly.<p>Some react to this potential safety threat by banning the use of knives, stoves, sinks, and food from a kitchen.<p>Fortunately most attempts at safety just require having a microwave to prepare the frozen pizza or Uber Eats delivery.",
+    "time": 1614944635,
+    "type": "comment"
+  },
+  {
+    "by": "rightbyte",
+    "id": 26350135,
+    "parent": 26349841,
+    "text": "The storing of state between calls is beautiful in all its wickedness.",
+    "time": 1614901301,
+    "type": "comment"
+  },
+  {
+    "by": "brmgb",
+    "id": 26350142,
+    "kids": [
+      26353424,
+      26353687
+    ],
+    "parent": 26348370,
+    "text": "The issue is pretending that C even has strings as a semantic concept. It just doesn&#x27;t. C has sugar to obtain a contiguous block of memory storing a set number of bytes and to initialize them with values you can understand as the string you want. Then you are passing a memory address around and hoping the magic value byte is where it should be.<p>C is semantically so poor, I find it hard to understand why people use it for new projects today. C++ is over complicated but at least you can find a good subset of it.",
+    "time": 1614901368,
+    "type": "comment"
+  },
+  {
+    "by": "draw_down",
+    "dead": true,
+    "id": 26349120,
+    "parent": 26348168,
+    "text": "Now ponder how many people find that state of affairs acceptable but also think JS is a terrible garbage language that idiots like.",
+    "time": 1614895689,
+    "type": "comment"
+  },
+  {
+    "by": "coliveira",
+    "id": 26349651,
+    "kids": [
+      26353839,
+      26354498
+    ],
+    "parent": 26349027,
+    "text": "Null terminated strings are remnants of an era when computers had little memory available. So, at the time it seemed smart to discard the length field and use a single byte-sized terminator (null). If you are writing an operating system for a machine with little memory to spare, this seems like a good decision. Of course things are very different now when memory is not a problem and the goal is safety.",
+    "time": 1614898428,
+    "type": "comment"
+  },
+  {
+    "by": "syncsynchalt",
+    "id": 26349663,
+    "kids": [
+      26351735
+    ],
+    "parent": 26348225,
+    "text": "strncpy doesn&#x27;t do what you think it does (it is not analogous to strncat).  strncpy does not terminate strings on overflow.  In C terms, it is not actually a string function and shouldn&#x27;t be named with `str`.<p>snprintf or nul-plus-strncat do what you want, but snprintf has portability problems on overflow.  Most projects I&#x27;ve been on rely on strlcpy (with a polyfill implementation where not available).",
+    "time": 1614898474,
+    "type": "comment"
+  },
+  {
+    "by": "0xbadcafebee",
+    "id": 26352226,
+    "kids": [
+      26357760
+    ],
+    "parent": 26348168,
+    "text": "Well that&#x27;s input validation for ya. It&#x27;s not enough to say &quot;give me a string&quot;, or even &quot;give me a file path&quot;, and then only check that it has ASCII characters. You have to validate that this input could conceivably be a file on this system that someone would use.<p><i>&quot;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;..&#x2F;etc&#x2F;shadow&quot;</i> is not a file someone would ever reasonably want to access. But is there an <i>easy</i> way to look for nonsense paths without potentially limiting functionality, or writing more code than you wanted to? Nope.<p>The same footgun exists in all languages; C&#x27;s design just has a hair trigger.",
+    "time": 1614914783,
+    "type": "comment"
+  },
+  {
+    "by": "liuliu",
+    "id": 26348643,
+    "parent": 26348370,
+    "text": "Yeah. I just avoid str manipulations in general in C and when I have to, fuzz it ... (but still, the perf cliff is definitely new to learn in the past few days).",
+    "time": 1614893447,
+    "type": "comment"
+  },
+  {
+    "by": "Blikkentrekker",
+    "id": 26349155,
+    "kids": [
+      26349285
+    ],
+    "parent": 26349027,
+    "text": "&gt; <i>But also, &quot;strings&quot; and &quot;time&quot; are actually very complex concepts, and these functions operate on often outdated assumptions about those underlying abstractions.</i><p>Even in safer languages such as <i>Rust</i>, there are often qu\u00e6stions as to why certain string operations are either impossible, or need to be quite complicated for a rather simple operation and are then met with responses such as \u201c*Did you know that the length of a string can grow from a capitalization operation depending on locale settings of environment variables?<p><i>P.s.</i>: In fact, I would argue that strings are not necessarily all that complicated, but simply that many assume that they are simpler than they are, and that code that handles them is thus written on such assumptions that the length of a string remain the same after capitalization, or that the result not be under influence of environment variables.",
+    "time": 1614895842,
+    "type": "comment"
+  },
+  {
+    "by": "m463",
+    "id": 26350690,
+    "kids": [
+      26351364
+    ],
+    "parent": 26349027,
+    "text": "I think 30-40 years ago it was perfectly appropriate to null-terminate strings.  Every byte actually counted.<p>I remember thinking about setting the high bit to denote the end of string to save space.<p>Nowadays the binary for &quot;hello world&quot; might be as big as a whole operating system of the past.<p>(though honestly I can&#x27;t recall the size of the OS on a boot floppy, but the original floppies were 160k)",
+    "time": 1614904377,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26348138,
+    "parent": 26348088,
+    "time": 1614891247,
+    "type": "comment"
+  },
+  {
+    "by": "jxy",
+    "id": 26351731,
+    "parent": 26348168,
+    "text": "That&#x27;s an unfortunate result of backward compatibility.  If it were Python, it would just become v2 and tell people to suck it up.",
+    "time": 1614911093,
+    "type": "comment"
+  },
+  {
+    "by": "xorcist",
+    "id": 26349176,
+    "kids": [
+      26349451
+    ],
+    "parent": 26348158,
+    "text": "Now <i>that&#x27;s</i> what a good commit message looks like!",
+    "time": 1614895973,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26348152,
+    "parent": 26348108,
+    "time": 1614891303,
+    "type": "comment"
+  },
+  {
+    "by": "retrac",
+    "id": 26349181,
+    "kids": [
+      26349253,
+      26349366,
+      26349615,
+      26351084,
+      26350598,
+      26352069,
+      26349585
+    ],
+    "parent": 26349027,
+    "text": "For reasons that were never clearly articulated, the prefix approach was considered odd, backwards, and to have numerous downsides, at least where I learned C.  In hindsight, I can only cringe at that attitude.  Strings as added in later Pascal, about 40 years ago now, were memory safe in a way that C strings still are not.",
+    "time": 1614895991,
+    "type": "comment"
+  },
+  {
+    "by": "cesaref",
+    "id": 26355325,
+    "kids": [
+      26356230,
+      26355498
+    ],
+    "parent": 26348168,
+    "text": "I think the key is to understand the historical context of C, what it was competing with, and what concerns people writing C had.<p>Compared to the alternative (straight assembler) at the time as a systems programming language, C is a massive step up.<p>Also, the UNIX way was independent processes, so the APIs did not need to be thread safe, as there was no threading in the target architectures.<p>Now given the massive amount of existing C out there from the time of such architectures, you either have to move the API and language on to make it incompatible with existing code, or support the old baggage. The language has kept compatibility, and in this case, the github peeps have deprecated APIs using macros, so it&#x27;s a reasonable approach.<p>An alternative approach would be to move the language on, but by it&#x27;s nature it won&#x27;t be compatible with C, so you give it a new name. You call it things like go, or rust, or swift. These are all C with the dangerous bits removed. It&#x27;ll be interesting in 40 years time to see if people are having the same conversation about these languages - &#x27;OMG, how did people write stuff in rust? It can&#x27;t cope with [insert feature of distributed quantum computing]. It&#x27;s really scary&#x27;",
+    "time": 1614941020,
+    "type": "comment"
+  },
+  {
+    "by": "IgorPartola",
+    "id": 26348670,
+    "kids": [
+      26349025,
+      26348770,
+      26348834
+    ],
+    "parent": 26348168,
+    "text": "This is a lot like how in JavaScript you have footguns like the with statement or in Python 2 where you have Unicode issues, etc. I am sure we could definitely a new C standard that excludes these functions as obsolete, but the linked header file is a pretty sensible interim solution. C is an old language and it\u2019s kind of amazing that code written 30 years ago can still by and large be compiled by a modern compiler. Ever try to run 3 year old React projects using today\u2019s React? :)",
+    "time": 1614893544,
+    "type": "comment"
+  },
+  {
+    "by": "rbanffy",
+    "id": 26350721,
+    "kids": [
+      26351000
+    ],
+    "parent": 26348370,
+    "text": "&gt; strings in C are actually hard,<p>Strings in C are more like a lie. You get a pointer to a character and the hope there is a null somewhere before you hit a memory protection wall. Or a buffer for something completely unrelated to your string.<p>And that&#x27;s with ASCII, where a character fits inside a byte. Don&#x27;t even think about UTF-8 or any other variable-length character representation.<p>In fairness, the moment you realize ASCII strings are a tiny subset of what a string can be, you also understand why strings are actually very complicated.",
+    "time": 1614904568,
+    "type": "comment"
+  },
+  {
+    "by": "rtpg",
+    "id": 26351244,
+    "kids": [
+      26351280
+    ],
+    "parent": 26348168,
+    "text": "The string stuff is kind of the original sin, but to be honest almost all programming environments have massive footguns when it comes to times&#x2F;dates. Python&#x27;s datetime story is _extremely_ painful to deal with. Try doing .... I dunno, anything apart from getting the current time and doing an ISO format of a Javascript Date object.<p>I think stuff has kinda gotten better, but while Unicode had emoji to kinda save the day, dates never had this moment and we&#x27;re still suffering through major messes on a daily basis because of it.",
+    "time": 1614907802,
+    "type": "comment"
+  },
+  {
+    "by": "edflsafoiewq",
+    "id": 26348172,
+    "parent": 26348109,
+    "text": "The time functions are either non-reentrant, or, for the _r versions, have the same problem with buffer overruns.<p><a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;1fbfdf556f2abc708183caca53ae4e2881b46ae2\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;1fbfdf556f2abc708183caca53...</a><p><a href=\"https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;91aef030152d121f6b4bc3b933c696073ba073e2\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;git&#x2F;git&#x2F;commit&#x2F;91aef030152d121f6b4bc3b933...</a>",
+    "time": 1614891358,
+    "type": "comment"
+  },
+  {
+    "by": "tomjakubowski",
+    "id": 26349711,
+    "kids": [
+      26351213
+    ],
+    "parent": 26348876,
+    "text": "Understanding the sharp edges is one thing.  Being able to avoid them in practice is another.  The history of memory safety problems in C string handling, especially involving strcpy&#x2F;strncpy, strongly suggests to me that they&#x27;re unavoidable even for C programmers who are skilled, knowledgeable, and experienced.",
+    "time": 1614898715,
+    "type": "comment"
+  },
+  {
+    "by": "ChrisRR",
+    "id": 26351763,
+    "parent": 26348168,
+    "text": "Strings are half the reason I never recommend someone learns C as their first language.  Python is much easier, and then you can pick up C afterwards when you&#x27;ve got a better baseline knowledge<p>I&#x27;ve seen the same question posted way too often by beginners to C. &quot;I&#x27;ve created a char*.  Why am I getting &lt;random fault&gt; when I try to write to it?&quot;",
+    "time": 1614911346,
+    "type": "comment"
+  },
+  {
+    "by": "drfuchs",
+    "id": 26348183,
+    "kids": [
+      26348259,
+      26349876,
+      26348247
+    ],
+    "parent": 26348147,
+    "text": "Yes, but every hapless user shouldn&#x27;t have to go searching through a bunch of commit messages to find the suggested replacement. Bad UX.",
+    "time": 1614891393,
+    "type": "comment"
+  },
+  {
+    "by": "csours",
+    "id": 26348699,
+    "parent": 26348088,
+    "text": "I&#x27;m pretty sure you could google each of these with the word &#x27;dangerous&#x27;<p>For example: <a href=\"https:&#x2F;&#x2F;lgtm.com&#x2F;rules&#x2F;2154840805&#x2F;\" rel=\"nofollow\">https:&#x2F;&#x2F;lgtm.com&#x2F;rules&#x2F;2154840805&#x2F;</a>",
+    "time": 1614893657,
+    "type": "comment"
+  },
+  {
+    "by": "WalterBright",
+    "id": 26352289,
+    "kids": [
+      26353699,
+      26354070,
+      26354931,
+      26352554,
+      26353387
+    ],
+    "parent": 26348370,
+    "text": "Whenever I review C code, I first look at the string function uses. Almost always I&#x27;ll find a bug. It&#x27;s usually an off by one error dealing with the terminating 0. It&#x27;s also always a tangled bit of code, and slow due to repeatedly running strlen.<p>But strings in BASIC are so simple. They just work. I decided when designing D that it wouldn&#x27;t be good unless string handling was as easy as in BASIC.",
+    "time": 1614915409,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26348711,
+    "parent": 26348168,
+    "time": 1614893716,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26348199,
+    "parent": 26348108,
+    "time": 1614891462,
+    "type": "comment"
+  },
+  {
+    "by": "xondono",
+    "id": 26348715,
+    "kids": [
+      26350277,
+      26348896
+    ],
+    "parent": 26348529,
+    "text": "Anything enforcing MISRA has essentially (almost) no way of allocating memory at runtime.",
+    "time": 1614893722,
+    "type": "comment"
+  },
+  {
+    "by": "ironmagma",
+    "id": 26348205,
+    "kids": [
+      26348461,
+      26348507,
+      26348415,
+      26348382
+    ],
+    "parent": 26348168,
+    "text": "Yeah, there is a culture of complacency in C probably owing to the enormous historical baggage of legacy code that has to be supported and the blurred line between stdlib and system call.",
+    "time": 1614891489,
+    "type": "comment"
+  },
+  {
+    "by": "beej71",
+    "id": 26352301,
+    "parent": 26348168,
+    "text": "While it&#x27;s true that there are a lot of unsafe functions in C, it&#x27;s not really a mistake. C is a fundamentally unforgiving language. You just have to accept the fact you&#x27;re driving a naked supercar with no seatbelts.<p>It&#x27;s easy to survive: just don&#x27;t crash. :)<p>And, functions aside, it&#x27;s trivial to write a C program that bombs out without calling any functions at all, safe or otherwise.<p>It&#x27;s a language from a different era, for sure. Back then no one had the computing power to build Rust. And remember that before C, they were writing Unix in assembly language. So sprintf() was a big step up!",
+    "time": 1614915452,
+    "type": "comment"
+  },
+  {
+    "by": "oleganza",
+    "id": 26348717,
+    "parent": 26348168,
+    "text": "Notice that it&#x27;s a giant PITA to work with any variable-length data. Because language lacks adequate means to abstract away safe fast memory access with generic types, RAII and borrow checkers. Comparing to C, both C++ and Rust (very different beasts) feel like pals of JavaScript: basic operations with dynamic strings and arrays just work\u2122.",
+    "time": 1614893725,
+    "type": "comment"
+  },
+  {
+    "by": "syncsynchalt",
+    "id": 26349741,
+    "kids": [
+      26351541
+    ],
+    "parent": 26348159,
+    "text": "strncpy is a dangerous function because it doesn&#x27;t nul terminate on overflow.  The danger is that it&#x27;s named misleadingly (str* functions otherwise always work in nul-terminated strings).<p>(strcpy is just banned because there&#x27;s no bounds check, and they want to force use of strlcpy instead).",
+    "time": 1614898907,
+    "type": "comment"
+  },
+  {
+    "deleted": true,
+    "id": 26358967,
+    "parent": 26348168,
+    "time": 1614963071,
+    "type": "comment"
+  },
+  {
+    "by": "SloopJon",
+    "id": 26348731,
+    "parent": 26348143,
+    "text": "sprintf() warnings have gotten pretty sophisticated these days.  I discovered GCC&#x27;s -Wformat-overflow the other day.  It complained that the buffer for a date string wasn&#x27;t big enough; e.g., sprintf(buf, &quot;%04d-%02u-%02u&quot;, year, month, day), where year, month, and day are 16-bit shorts, and buf was probably eleven or twelve bytes.<p>It may actually be a bug that I got the warning, because the range of each input was checked, and I think the compiler is supposed to be smart enough to remember that.",
+    "time": 1614893795,
+    "type": "comment"
+  },
+  {
+    "by": "loeg",
+    "id": 26351306,
+    "parent": 26348370,
+    "text": "Truncation, even if it is wrong in an application logic sense, is strictly superior to UB (and in practice, buffer overruns, which can be exploitable).  That&#x27;s the main benefit of strlcpy&#x2F;strlcat.  It is certainly possible to construct a security bug due through truncation!  But it is much more common to have security bugs from uncontrolled buffer overruns.",
+    "time": 1614908204,
+    "type": "comment"
+  }
+]
